@@ -16,8 +16,8 @@
         <div class="modal-content login-modal">
             <div class="login-header">
                 <i class="fas fa-boxes-stacked"></i>
-                <h2>Inventory System</h2>
-                <p>Sign in to access your dashboard</p>
+                <h2>Welcome back</h2>
+                <p>Sign in to your operations workspace</p>
             </div>
             <form id="loginForm">
                 <div class="form-group">
@@ -37,22 +37,13 @@
                         </button>
                     </div>
                 </div>
-                <div class="form-options">
-                    <label class="checkbox-wrapper">
-                        <input type="checkbox" name="rememberMe">
-                        <span class="checkmark"></span>
-                        Remember me
-                    </label>
-                </div>
                 <button type="submit" class="btn btn-primary btn-full">
                     <span class="btn-text">Sign In</span>
                     <span class="btn-loader hidden"><i class="fas fa-spinner fa-spin"></i></span>
                 </button>
                 <div id="loginError" class="error-message hidden"></div>
             </form>
-            <div class="login-footer">
-                <p>Demo credentials: <code>admin</code> / <code>admin123</code> or <code>staff1</code> / <code>admin123</code></p>
-            </div>
+            <div class="login-footer"><i class="fas fa-shield-halved"></i> Secure access to your inventory workspace</div>
         </div>
     </div>
 
@@ -144,7 +135,7 @@
                     <div class="notifications">
                         <button class="notification-btn" id="notificationBtn" aria-label="Notifications">
                             <i class="fas fa-bell"></i>
-                            <span class="notification-badge" id="notificationCount">3</span>
+                            <span class="notification-badge" id="notificationCount">0</span>
                         </button>
                     </div>
                 </div>
@@ -154,6 +145,26 @@
             <div id="pageContent" class="page-content">
                 <!-- Dashboard Page -->
                 <section id="dashboardPage" class="page active">
+                    <section class="dashboard-hero" aria-label="Inventory overview">
+                        <div class="hero-copy">
+                            <span class="hero-eyebrow"><span class="hero-live-dot"></span> OPERATIONS OVERVIEW</span>
+                            <h2>Inventory, in <span>focus.</span></h2>
+                            <p>A clear view of your products, orders, and stock health, all in one place.</p>
+                            <div class="hero-actions">
+                                <a href="#products" class="hero-cta">Explore inventory <i class="fas fa-arrow-right"></i></a>
+                                <a href="#orders" class="hero-secondary">Review orders</a>
+                            </div>
+                        </div>
+                        <div class="hero-visual" aria-hidden="true">
+                            <div class="hero-orbit hero-orbit-outer"></div>
+                            <div class="hero-orbit hero-orbit-inner"></div>
+                            <div class="hero-core"><i class="fas fa-boxes-stacked"></i></div>
+                            <div class="hero-float hero-float-top"><i class="fas fa-chart-line"></i><span>Stock visibility</span></div>
+                            <div class="hero-float hero-float-bottom"><i class="fas fa-shield-halved"></i><span>Operations, in sync</span></div>
+                            <span class="hero-spark hero-spark-one"></span>
+                            <span class="hero-spark hero-spark-two"></span>
+                        </div>
+                    </section>
                     <div class="stats-grid">
                         <div class="stat-card">
                             <div class="stat-icon revenue"><i class="fas fa-dollar-sign"></i></div>

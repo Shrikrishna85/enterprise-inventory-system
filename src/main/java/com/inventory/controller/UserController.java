@@ -89,7 +89,7 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/active")
-    public ResponseEntity<?> setActive(@PathVariable Long id,
+    public ResponseEntity<?> setActive(@PathVariable("id") Long id,
                                                           @RequestBody Map<String, Boolean> data,
                                                           HttpServletRequest request) {
         ResponseEntity<Map<String, Object>> access = requireAdmin(request);

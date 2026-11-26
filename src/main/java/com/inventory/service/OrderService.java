@@ -143,6 +143,11 @@ public class OrderService {
             throw new IllegalArgumentException(
                     "Order cannot move from " + order.getStatus() + " to " + newStatus);
         }
+        if (newStatus == Order.Status.REFUNDED
+                && order.getPaymentStatus() != Order.PaymentStatus.PAID
+                && order.getPaymentStatus() != Order.PaymentStatus.PARTIAL) {
+            throw new IllegalArgumentException("Only a paid order can be refunded");
+        }
         if (newStatus == Order.Status.CANCELLED && order.getStatus() != Order.Status.CANCELLED) {
             restoreInventory(order);
         }
@@ -152,6 +157,7 @@ public class OrderService {
             case CONFIRMED -> order.setConfirmedAt(now);
             case SHIPPED -> order.setShippedAt(now);
             case DELIVERED -> order.setDeliveredAt(now);
+            case REFUNDED -> order.setPaymentStatus(Order.PaymentStatus.REFUNDED);
         }
         order.setStatus(newStatus);
         orderRepository.save(order);
@@ -159,12 +165,25 @@ public class OrderService {
 
     @Transactional
     public void updatePaymentStatus(Long orderId, Order.PaymentStatus paymentStatus) {
-        Optional<Order> orderOpt = orderRepository.findByIdForUpdate(orderId);
-        if (orderOpt.isPresent()) {
-            Order order = orderOpt.get();
-            order.setPaymentStatus(paymentStatus);
-            orderRepository.save(order);
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found"));
+        if (paymentStatus == Order.PaymentStatus.REFUNDED) {
+            if (order.getPaymentStatus() != Order.PaymentStatus.PAID
+                    && order.getPaymentStatus() != Order.PaymentStatus.PARTIAL) {
+                throw new IllegalArgumentException("Only a paid order can be refunded");
+            }
+            if (order.getStatus() != Order.Status.DELIVERED
+                    && order.getStatus() != Order.Status.CANCELLED) {
+                throw new IllegalArgumentException("Only delivered or cancelled orders can be refunded");
+            }
+            if (order.getStatus() == Order.Status.DELIVERED) {
+                order.setStatus(Order.Status.REFUNDED);
+            }
+        } else if (order.getPaymentStatus() == Order.PaymentStatus.REFUNDED) {
+            throw new IllegalArgumentException("A refunded payment cannot be changed");
         }
+        order.setPaymentStatus(paymentStatus);
+        orderRepository.save(order);
     }
 
     private void calculateOrderTotals(Order order) {

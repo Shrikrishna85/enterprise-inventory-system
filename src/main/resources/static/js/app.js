@@ -13,6 +13,30 @@
         })[character]);
     }
 
+    function availableOrderStatuses(order) {
+        const transitions = {
+            PENDING: ["CONFIRMED", "CANCELLED"],
+            CONFIRMED: ["PROCESSING", "CANCELLED"],
+            PROCESSING: ["SHIPPED", "CANCELLED"],
+            SHIPPED: ["DELIVERED"],
+            DELIVERED: state.user.role === "ADMIN"
+                && ["PAID", "PARTIAL"].includes(order.paymentStatus) ? ["REFUNDED"] : [],
+            CANCELLED: [],
+            REFUNDED: []
+        };
+        return [order.status, ...(transitions[order.status] || [])];
+    }
+
+    function availablePaymentStatuses(order) {
+        const statuses = ["PENDING", "PAID", "PARTIAL", "FAILED"];
+        if (order.paymentStatus === "REFUNDED") return ["REFUNDED"];
+        if (["DELIVERED", "CANCELLED"].includes(order.status)
+                && ["PAID", "PARTIAL"].includes(order.paymentStatus)) {
+            statuses.push("REFUNDED");
+        }
+        return [...new Set([order.paymentStatus, ...statuses])];
+    }
+
     function money(value) {
         return new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" }).format(Number(value || 0));
     }
@@ -30,20 +54,30 @@
         if (!["GET", "HEAD", "OPTIONS"].includes(method) && state.csrfToken) {
             headers.set("X-CSRF-TOKEN", state.csrfToken);
         }
-        const response = await fetch(`${API}${path}`, {
-            ...options, method, headers, credentials: "same-origin"
-        });
+        let response;
+        try {
+            response = await fetch(`${API}${path}`, {
+                ...options, method, headers, credentials: "same-origin"
+            });
+        } catch {
+            throw new Error("Unable to reach the inventory server. Check that the application is running.");
+        }
         const text = await response.text();
         let payload = {};
         if (text) {
             try { payload = JSON.parse(text); }
-            catch { payload = { message: text }; }
+            catch { payload = {}; }
         }
         if (!response.ok) {
             if (response.status === 401 && path !== "/auth/login" && path !== "/auth/me") {
                 showLogin();
             }
-            throw new Error(payload.message || `Request failed (${response.status})`);
+            const fallback = response.status === 404
+                ? "The inventory API is unavailable. Start the Java application and try again."
+                : `The server could not complete the request (${response.status}).`;
+            const error = new Error(payload.message || fallback);
+            error.status = response.status;
+            throw error;
         }
         return payload;
     }
@@ -95,8 +129,13 @@
         try {
             const result = await api("/auth/me");
             showApp(result.user, result.csrfToken);
-        } catch {
+        } catch (error) {
             showLogin();
+            if (error.status !== 401) {
+                const message = $("#loginError");
+                message.textContent = error.message;
+                message.classList.remove("hidden");
+            }
         }
     }
 
@@ -119,6 +158,7 @@
         };
         $("#currentPageTitle").textContent = titles[page][0];
         $("#currentPageSubtitle").textContent = titles[page][1];
+        document.title = `${titles[page][0]} | InventoryPro`;
         $("#sidebar").classList.remove("open");
         try {
             if (page === "dashboard") await loadDashboard();
@@ -197,12 +237,12 @@
         renderRecentOrders(recent);
         if (admin) {
             const statuses = results[5].data;
-            drawChart("statusChart", statuses.map(row => row.status), statuses.map(row => row.count), "bar", "#8c58bd");
+            drawChart("statusChart", statuses.map(row => row.status), statuses.map(row => row.count), "bar", "#59458d");
             const revenue = results[6].data.slice().reverse();
-            drawChart("revenueChart", revenue.map(row => row.month), revenue.map(row => row.revenue), "line", "#3157d5");
+            drawChart("revenueChart", revenue.map(row => row.month), revenue.map(row => row.revenue), "line", "#c8a75e");
         } else {
-            drawChart("revenueChart", [], [], "line", "#3157d5");
-            drawChart("statusChart", [], [], "bar", "#8c58bd");
+            drawChart("revenueChart", [], [], "line", "#c8a75e");
+            drawChart("statusChart", [], [], "bar", "#59458d");
         }
         updateBadges();
     }
@@ -215,7 +255,7 @@
             api("/orders/analytics/staff-performance")
         ]);
         drawChart("monthlyRevenueChart", monthly.data.slice().reverse().map(row => row.month),
-            monthly.data.slice().reverse().map(row => row.revenue), "bar", "#3157d5");
+            monthly.data.slice().reverse().map(row => row.revenue), "bar", "#c8a75e");
         drawChart("categoryRevenueChart", category.data.map(row => row.category),
             category.data.map(row => row.revenue), "bar", "#16835d");
         renderSimpleRows("#topProductsTable tbody", top.data,
@@ -294,10 +334,10 @@
             <td><div class="row-actions">
                 <button class="btn btn-outline btn-sm" data-action="view-order" data-id="${order.id}">View</button>
                 <select aria-label="Change order status" data-action="order-status" data-id="${order.id}">
-                    ${ORDER_STATUSES.map(value => `<option value="${value}" ${order.status === value ? "selected" : ""}>${value}</option>`).join("")}
+                    ${availableOrderStatuses(order).map(value => `<option value="${value}" ${order.status === value ? "selected" : ""}>${value}</option>`).join("")}
                 </select>
                 ${state.user.role === "ADMIN" ? `<select aria-label="Change payment status" data-action="payment-status" data-id="${order.id}">
-                    ${["PENDING", "PAID", "PARTIAL", "REFUNDED", "FAILED"].map(value => `<option value="${value}" ${order.paymentStatus === value ? "selected" : ""}>${value}</option>`).join("")}
+                    ${availablePaymentStatuses(order).map(value => `<option value="${value}" ${order.paymentStatus === value ? "selected" : ""}>${value}</option>`).join("")}
                 </select>` : ""}
             </div></td>
         </tr>`).join("") : `<tr><td class="empty-state" colspan="9">No matching orders found</td></tr>`;
@@ -562,6 +602,7 @@
             const form = event.currentTarget;
             const error = $("#loginError");
             error.classList.add("hidden");
+            error.textContent = "";
             setBusy(form, true);
             try {
                 const result = await api("/auth/login", {
@@ -596,7 +637,13 @@
             if (pages().includes(page) && page !== state.page) navigate(page);
         });
         $("#mobileMenuBtn").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
-        $("#sidebarToggle").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+        $("#sidebarToggle").addEventListener("click", () => {
+            if (window.matchMedia("(max-width: 760px)").matches) {
+                $("#sidebar").classList.toggle("open");
+            } else {
+                document.body.classList.toggle("sidebar-collapsed");
+            }
+        });
         $("#notificationBtn").addEventListener("click", () => navigate("products"));
         $("#globalSearch").addEventListener("input", event => {
             if (state.page === "orders") {

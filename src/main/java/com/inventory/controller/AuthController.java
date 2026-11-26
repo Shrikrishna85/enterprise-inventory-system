@@ -3,6 +3,7 @@ package com.inventory.controller;
 import com.inventory.model.User;
 import com.inventory.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -76,10 +77,15 @@ public class AuthController {
         if (session != null) {
             User user = (User) session.getAttribute("user");
             if (user != null) {
+                Object token = session.getAttribute("csrfToken");
+                if (!(token instanceof String)) {
+                    token = UUID.randomUUID().toString();
+                    session.setAttribute("csrfToken", token);
+                }
                 return ResponseEntity.ok(Map.of(
                         "success", true,
                         "user", createUserResponse(user),
-                        "csrfToken", session.getAttribute("csrfToken")
+                        "csrfToken", token
                 ));
             }
         }
@@ -126,13 +132,18 @@ public class AuthController {
         user.setRole(User.Role.STAFF);
         user.setActive(true);
 
-        User savedUser = authService.registerUser(user, password);
-
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "message", "User registered successfully",
-                "user", createUserResponse(savedUser)
-        ));
+        try {
+            User savedUser = authService.registerUser(user, password);
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "success", true,
+                    "message", "User registered successfully",
+                    "user", createUserResponse(savedUser)
+            ));
+        } catch (DuplicateKeyException exception) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "success", false, "message", "Username or email is already in use"
+            ));
+        }
     }
 
     private Map<String, Object> createUserResponse(User user) {

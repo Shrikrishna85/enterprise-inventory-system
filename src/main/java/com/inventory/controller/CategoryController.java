@@ -75,7 +75,7 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> getCategoryById(@PathVariable Long id, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> getCategoryById(@PathVariable("id") Long id, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -131,7 +131,7 @@ public class CategoryController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateCategory(@PathVariable Long id, @RequestBody Category category, HttpServletRequest request) {
+    public ResponseEntity<?> updateCategory(@PathVariable("id") Long id, @RequestBody Category category, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -176,7 +176,7 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteCategory(@PathVariable Long id, HttpServletRequest request) {
+    public ResponseEntity<?> deleteCategory(@PathVariable("id") Long id, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"

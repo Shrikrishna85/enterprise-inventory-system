@@ -132,4 +132,35 @@ class OrderServiceTest {
         verify(productRepository, never()).findByIdForUpdate(any());
         verify(productRepository, never()).save(any(Product.class));
     }
+
+    @Test
+    void refundingDeliveredOrderAlsoMarksPaymentAsRefunded() {
+        Order order = Order.builder()
+                .id(42L)
+                .status(Order.Status.DELIVERED)
+                .paymentStatus(Order.PaymentStatus.PAID)
+                .build();
+        when(orderRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(order));
+
+        orderService.updateOrderStatus(42L, Order.Status.REFUNDED);
+
+        assertEquals(Order.Status.REFUNDED, order.getStatus());
+        assertEquals(Order.PaymentStatus.REFUNDED, order.getPaymentStatus());
+        verify(orderRepository).save(order);
+    }
+
+    @Test
+    void cannotRefundAnUnpaidOrder() {
+        Order order = Order.builder()
+                .id(42L)
+                .status(Order.Status.DELIVERED)
+                .paymentStatus(Order.PaymentStatus.PENDING)
+                .build();
+        when(orderRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(order));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> orderService.updateOrderStatus(42L, Order.Status.REFUNDED));
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
 }

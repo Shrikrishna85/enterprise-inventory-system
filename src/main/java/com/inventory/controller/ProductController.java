@@ -82,7 +82,7 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> getProductById(@PathVariable Long id, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> getProductById(@PathVariable("id") Long id, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -100,7 +100,7 @@ public class ProductController {
     }
 
     @GetMapping("/sku/{sku}")
-    public ResponseEntity<Map<String, Object>> getProductBySku(@PathVariable String sku, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> getProductBySku(@PathVariable("sku") String sku, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -118,7 +118,7 @@ public class ProductController {
     }
 
     @GetMapping("/category/{categoryId}")
-    public ResponseEntity<Map<String, Object>> getProductsByCategory(@PathVariable Long categoryId, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> getProductsByCategory(@PathVariable("categoryId") Long categoryId, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -148,7 +148,7 @@ public class ProductController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Map<String, Object>> searchProducts(@RequestParam String q, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> searchProducts(@RequestParam("q") String q, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -218,7 +218,7 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateProduct(@PathVariable Long id, @RequestBody Product product, HttpServletRequest request) {
+    public ResponseEntity<?> updateProduct(@PathVariable("id") Long id, @RequestBody Product product, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -285,7 +285,7 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteProduct(@PathVariable Long id, HttpServletRequest request) {
+    public ResponseEntity<?> deleteProduct(@PathVariable("id") Long id, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"

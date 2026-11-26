@@ -65,7 +65,7 @@ public class OrderController {
     }
 
     @GetMapping("/recent")
-    public ResponseEntity<Map<String, Object>> getRecentOrders(@RequestParam(defaultValue = "10") int limit, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> getRecentOrders(@RequestParam(name = "limit", defaultValue = "10") int limit, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -84,7 +84,7 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getOrderById(@PathVariable Long id, HttpServletRequest request) {
+    public ResponseEntity<?> getOrderById(@PathVariable("id") Long id, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -111,7 +111,7 @@ public class OrderController {
     }
 
     @GetMapping("/number/{orderNumber}")
-    public ResponseEntity<?> getOrderByNumber(@PathVariable String orderNumber, HttpServletRequest request) {
+    public ResponseEntity<?> getOrderByNumber(@PathVariable("orderNumber") String orderNumber, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -138,7 +138,7 @@ public class OrderController {
     }
 
     @GetMapping("/status/{status}")
-    public ResponseEntity<Map<String, Object>> getOrdersByStatus(@PathVariable Order.Status status, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> getOrdersByStatus(@PathVariable("status") Order.Status status, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -200,7 +200,7 @@ public class OrderController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> updateOrder(@PathVariable Long id, @RequestBody Order order, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> updateOrder(@PathVariable("id") Long id, @RequestBody Order order, HttpServletRequest request) {
         if (!requireAuth(request)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "success", false, "message", "Authentication required"
@@ -229,7 +229,7 @@ public class OrderController {
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<?> updateOrderStatus(@PathVariable Long id, 
+    public ResponseEntity<?> updateOrderStatus(@PathVariable("id") Long id, 
                                                                   @RequestBody Map<String, String> payload, 
                                                                   HttpServletRequest request) {
         if (!requireAuth(request)) {
@@ -284,7 +284,7 @@ public class OrderController {
     }
 
     @PatchMapping("/{id}/payment-status")
-    public ResponseEntity<?> updatePaymentStatus(@PathVariable Long id, 
+    public ResponseEntity<?> updatePaymentStatus(@PathVariable("id") Long id, 
                                                                     @RequestBody Map<String, String> payload, 
                                                                     HttpServletRequest request) {
         if (!requireAuth(request)) {
